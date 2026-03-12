@@ -1,0 +1,419 @@
+{
+  "info": {
+    "_postman_id": "construction-api-collection",
+    "name": "Construction Management API",
+    "description": "Complete Postman collection for the Construction Management REST API.\n\nSetup:\n1. Import this collection\n2. Set `base_url` variable to `http://localhost:3000`\n3. Run Register then Login — token is auto-saved\n4. All subsequent requests use {{token}} automatically",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "project_id", "value": "1", "type": "string" },
+    { "key": "dpr_id", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "🔑 Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Manager\",\n  \"email\": \"john@example.com\",\n  \"password\": \"John@123\",\n  \"phone\": \"+91-9876543210\",\n  \"role\": \"manager\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "  console.log('Token saved:', res.data.token.substring(0, 30) + '...');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register Admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Super Admin\",\n  \"email\": \"admin@example.com\",\n  \"password\": \"Admin@123\",\n  \"phone\": \"+91-9000000001\",\n  \"role\": \"admin\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"John@123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "  console.log('✅ Token saved successfully');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Current User (me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/auth/me"
+          }
+        },
+        {
+          "name": "Login - Wrong Password (401)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"wrongpassword\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register - Duplicate Email (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Another User\",\n  \"email\": \"john@example.com\",\n  \"password\": \"Test@123\",\n  \"role\": \"worker\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📁 Projects",
+      "item": [
+        {
+          "name": "Create Project",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/projects",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"City Bridge Construction\",\n  \"description\": \"Construction of the main city bridge over River Mula, Pune\",\n  \"start_date\": \"2026-03-15\",\n  \"end_date\": \"2026-12-31\",\n  \"status\": \"active\",\n  \"budget\": 5000000.00,\n  \"location\": \"Pune, Maharashtra\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.projectId) {",
+                  "  pm.collectionVariables.set('project_id', res.data.projectId);",
+                  "  console.log('Project ID saved:', res.data.projectId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Project 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/projects",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Highway Expansion Phase 2\",\n  \"description\": \"6-lane highway expansion from Hinjewadi to Wakad\",\n  \"start_date\": \"2026-04-01\",\n  \"end_date\": \"2027-03-31\",\n  \"status\": \"planned\",\n  \"budget\": 12500000.00,\n  \"location\": \"Hinjewadi, Pune\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List All Projects",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/projects?limit=10&offset=0",
+              "host": ["{{base_url}}"],
+              "path": ["projects"],
+              "query": [
+                { "key": "limit", "value": "10" },
+                { "key": "offset", "value": "0" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Projects - Filter by Status",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/projects?status=active&limit=5&offset=0",
+              "host": ["{{base_url}}"],
+              "path": ["projects"],
+              "query": [
+                { "key": "status", "value": "active" },
+                { "key": "limit", "value": "5" },
+                { "key": "offset", "value": "0" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Projects - Search",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/projects?search=bridge",
+              "host": ["{{base_url}}"],
+              "path": ["projects"],
+              "query": [{ "key": "search", "value": "bridge" }]
+            }
+          }
+        },
+        {
+          "name": "Get Project by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/projects/{{project_id}}"
+          }
+        },
+        {
+          "name": "Update Project",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/projects/{{project_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\",\n  \"description\": \"Updated: Construction of the main city bridge — Phase 1 complete\",\n  \"budget\": 5500000.00\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Project (admin only)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/projects/{{project_id}}"
+          }
+        },
+        {
+          "name": "Get Project - Not Found (404)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/projects/99999"
+          }
+        },
+        {
+          "name": "Create Project - No Auth (401)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/projects",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Project\",\n  \"start_date\": \"2026-03-01\",\n  \"end_date\": \"2026-06-01\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📋 Daily Progress Reports (DPR)",
+      "item": [
+        {
+          "name": "Create DPR",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/projects/{{project_id}}/dpr",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-03-12\",\n  \"work_description\": \"Completed foundation work on the east wing. Concrete poured in sections A1 through A5. Steel reinforcement installed and inspected by site engineer.\",\n  \"weather\": \"Sunny, 28°C, low humidity\",\n  \"worker_count\": 45\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.dprId) {",
+                  "  pm.collectionVariables.set('dpr_id', res.data.dprId);",
+                  "  console.log('DPR ID saved:', res.data.dprId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create DPR - Day 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/projects/{{project_id}}/dpr",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-03-13\",\n  \"work_description\": \"Installed formwork for second floor columns. Surveying and leveling work completed. Material delivery for beam section arrived and stored.\",\n  \"weather\": \"Partly cloudy, 25°C\",\n  \"worker_count\": 52\n}"
+            }
+          }
+        },
+        {
+          "name": "List All DPRs for Project",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}/dpr?limit=20&offset=0",
+              "host": ["{{base_url}}"],
+              "path": ["projects", "{{project_id}}", "dpr"],
+              "query": [
+                { "key": "limit", "value": "20" },
+                { "key": "offset", "value": "0" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List DPRs - Filter by Date",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}/dpr?date=2026-03-12",
+              "host": ["{{base_url}}"],
+              "path": ["projects", "{{project_id}}", "dpr"],
+              "query": [{ "key": "date", "value": "2026-03-12" }]
+            }
+          }
+        },
+        {
+          "name": "Get Single DPR",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/projects/{{project_id}}/dpr/{{dpr_id}}"
+          }
+        },
+        {
+          "name": "Update DPR",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/projects/{{project_id}}/dpr/{{dpr_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"weather\": \"Cloudy with light rain, 22°C\",\n  \"worker_count\": 48,\n  \"work_description\": \"Completed foundation work on the east wing. Concrete poured in sections A1 through A5. Additional waterproofing applied due to rain forecast.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete DPR (admin only)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/projects/{{project_id}}/dpr/{{dpr_id}}"
+          }
+        },
+        {
+          "name": "Create DPR - Validation Error (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/projects/{{project_id}}/dpr",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"not-a-date\",\n  \"work_description\": \"too short\",\n  \"worker_count\": -5\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏥 Health Check",
+      "item": [
+        {
+          "name": "Root",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/"
+          }
+        },
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/health"
+          }
+        }
+      ]
+    }
+  ]
+}
